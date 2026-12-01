@@ -7,8 +7,10 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -29,7 +31,8 @@ import javax.swing.JTextArea;
  * <br>
  * 4) List all the words in alphabetical order
  * <br>
- * 5) Write the count for each word, e.g. "word word pippo" should output "pippo -> 1 word -> 2"
+ * 5) Write the count for each word, e.g. "word word pippo"
+ *    should output "pippo -> 1 word -> 2"
  *
  */
 public final class LambdaFilter extends JFrame {
@@ -41,8 +44,20 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
-
+        IDENTITY("No modifications", Function.identity()),
+        TO_LOWER("Lower Case", String::toLowerCase), //oppure posso usare s -> s.toLowerCase()
+        COUNT_CHAR("Count Char", s -> Integer.toString(s.length())),
+        COUNT_LINES("Count Line", s -> Integer.toString((int) s.lines().count())),
+        LIST_ALPHABETICAL_ORDER("List Alphabetical order", s -> 
+            Arrays.stream(s.split(" "))
+            .sorted()
+            .collect(Collectors.joining("\n"))),
+        COUNT_EACH_WORD("Count Each Word", s -> 
+            Arrays.stream(s.split(" "))
+            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+            .entrySet().stream()
+            .map(e -> e.getKey() + "->" + e.getValue())
+            .collect(Collectors.joining("\n")));
         private final String commandName;
         private final Function<String, String> fun;
 
